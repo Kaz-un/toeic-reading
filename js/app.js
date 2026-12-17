@@ -38,7 +38,18 @@ const CAT = {
   p7not: 'Questions NOT / vrai-faux',
   p7syn: 'Synonyme en contexte',
   p7multi: 'Croisement de documents',
-  p7intent: 'Intention de l\'auteur (chat, SMS)'
+  p7intent: 'Intention de l\'auteur (chat, SMS)',
+  caus: 'Causatif (have / get / make / let)',
+  ever: 'Mots en -ever (whoever, whatever, however)',
+  num: 'Adjectifs composés et nombres',
+  phr: 'Verbes à particule (phrasal verbs)',
+  det: 'Articles et déterminants',
+  para: 'Parallélisme',
+  mod: 'Modaux (must, should, may, could have…)',
+  compn: 'Noms composés',
+  ctx: 'Cohérence avec le contexte (Part 6)',
+  p7aud: 'Destinataire, lieu ou type de document',
+  p7req: 'Demande, action ou suite probable'
 };
 const lesson = id => T.lessons.find(l => l.id === id);
 const catName = c => CAT[c] || c;
@@ -187,7 +198,7 @@ function renderSession() {
   const docs = renderDocs(b);
   const qs = b.items.map(it => renderQ(it, b)).join('');
   let btns = '<div class="btns">';
-  if ((isExam || sess.mode === 'review') && sess.cur > 0) btns += '<button class="btn sec" data-act="prev">← Précédent</button>';
+  if (sess.cur > 0) btns += '<button class="btn sec" data-act="prev">← Précédent</button>';
   if (!last) btns += '<button class="btn" data-act="next"' + (sess.mode === 'practice' && !allAnswered ? ' disabled' : '') + '>Suivant →</button>';
   if (isExam) btns += '<button class="btn warn" data-act="finish">Terminer l\'examen</button>';
   else if (sess.mode === 'practice') { if (last) btns += '<button class="btn" data-act="finish"' + (!allAnswered ? ' disabled' : '') + '>Voir mes résultats</button>'; btns += '<button class="btn sec" data-act="finish">Arrêter et analyser</button>'; }
@@ -206,9 +217,12 @@ function tick() {
     el.textContent = '⏱ ' + fmtTime(rem);
     el.classList.toggle('low', rem < 600);
     if (rem <= 0) finishSession(true);
+  } else if (sess.limit) {
+    const rem = sess.limit - el2;
+    el.textContent = rem >= 0 ? '⏱ ' + fmtTime(rem) + ' restant' : '⏱ Temps dépassé de ' + fmtTime(-rem);
+    el.classList.toggle('low', rem < 60);
   } else {
-    const target = sess.flat.length * (sess.pace || 0);
-    el.textContent = '⏱ ' + fmtTime(el2) + (target ? ' (cible ' + fmtTime(target) + ')' : '');
+    el.textContent = '⏱ ' + fmtTime(el2);
   }
 }
 function startTimer() { clearInterval(timer); timer = setInterval(tick, 1000); }
@@ -275,7 +289,7 @@ function analysisHtml(cats) {
   if (weak.length) {
     h += '<h3>Leçons recommandées</h3><div class="cards">' + weak.map(r => {
       const l = lesson(r.c);
-      const drill = T.p5.some(q => q.c === r.c);
+      const drill = poolP5().some(q => q.c === r.c);
       return '<div class="card"><b>' + esc(catName(r.c)) + '</b><p>' + r.ko + ' erreur(s) sur ' + r.t + '</p>' +
         (l ? '<a class="btn" href="#/grammar/' + l.id + '">Lire la leçon</a> ' : '') +
         (drill ? '<button class="btn sec" data-act="drill" data-c="' + r.c + '">S\'entraîner (Part 5)</button>' : '') + '</div>';
@@ -333,45 +347,83 @@ function weakCats() {
   return Object.values(agg).filter(a => a.t >= 3).sort((a, b) => a.ok / a.t - b.ok / b.t);
 }
 
+/* Pools : banque d'entraînement + questions des Mock Tests déjà passés (plus de variété) */
+function doneMocks() { return T.mocks.filter(m => S.hist.some(h => h.mock === m.id)); }
+function poolP5() { return T.p5.concat(...doneMocks().map(m => m.p5)); }
+function poolSets(part) { return (part === 6 ? T.p6 : T.p7).concat(...doneMocks().map(m => part === 6 ? m.p6 : m.p7)); }
+/* Secondes par question selon le chrono choisi */
+const PACE = {
+  prop: { 5: 45, 6: 45, 7: 45 },          // 75 min / 100 questions (seule durée officielle)
+  tip: { 5: 20, 6: 30, 7: 61 }            // conseil de rythme (10 / 8 / 55 min), non officiel
+};
+function chronoSel(id) {
+  return '<label>Chrono <select id="' + id + '"><option value="prop">Temps officiel proportionnel (45 s par question)</option><option value="tip">Rythme conseillé pour viser 990</option><option value="none">Sans chrono</option></select></label>';
+}
 function pagePractice() {
+  const P5 = poolP5(), P6 = poolSets(6), P7 = poolSets(7);
   const p5cats = {};
-  T.p5.forEach(q => { p5cats[q.c] = (p5cats[q.c] || 0) + 1; });
-  const wrong = id => S.q[id] && !S.q[id].l;
-  const nWrong5 = T.p5.filter(q => wrong(q.id)).length;
-  const single = T.p7.filter(s => s.d.length === 1).length, multi = T.p7.length - single;
-  let h = '<h2>Practice</h2><p>Choisis une partie. La correction s\'affiche dès que tu réponds ; à la fin, tes erreurs sont analysées et des leçons te sont proposées.</p>';
+  P5.forEach(q => { p5cats[q.c] = (p5cats[q.c] || 0) + 1; });
+  const nWrong5 = P5.filter(q => S.q[q.id] && !S.q[q.id].l).length;
+  const single = P7.filter(s => s.d.length === 1).length, multi = P7.length - single;
+  let h = '<h2>Practice</h2><p>Choisis une partie. La correction s\'affiche dès que tu réponds et tu peux revenir aux questions précédentes. À la fin, tes erreurs sont analysées et des leçons te sont proposées.</p>' +
+    '<p class="note"><b>Officiel (ETS) :</b> Part 5 = 30 questions, Part 6 = 16 questions (4 textes), Part 7 = 54 questions (10 documents simples, 2 doubles, 3 triples), <b>75 minutes au total</b>. ETS ne fixe <b>aucune durée par partie</b>. Le chrono « officiel proportionnel » répartit donc les 75 minutes au prorata : 45 s par question (P5 : 22 min 30, P6 : 12 min, P7 : 40 min 30). Le « rythme conseillé » (P5 : 10 min, P6 : 8 min, P7 : 55 min) est un conseil de préparation, pas une règle ETS.' +
+    (doneMocks().length ? ' Les questions des Mock Tests que tu as déjà passés sont ajoutées à la banque.' : '') + '</p>';
   h += '<div class="cards">';
-  h += '<div class="card"><b>Part 5 · Phrases à compléter</b><p>' + T.p5.length + ' questions. Rythme cible au TOEIC : environ 20 secondes par question.</p>' +
-    '<label>Thème <select id="p5c"><option value="">Tous les thèmes</option>' + Object.keys(p5cats).sort((a, b) => catName(a).localeCompare(catName(b))).map(c => '<option value="' + c + '">' + esc(catName(c)) + ' (' + p5cats[c] + ')</option>').join('') + '</select></label>' +
-    '<label>Nombre <select id="p5n"><option>10</option><option selected>20</option><option>30</option></select></label>' +
+  h += '<div class="card"><b>Part 5 · Phrases à compléter</b><p>' + P5.length + ' questions dans la banque.</p>' +
+    '<label>Format <select id="p5n"><option value="30">Partie complète : 30 questions (officiel)</option><option value="20">Série de 20</option><option value="10">Série de 10</option></select></label>' +
+    '<label>Thème <select id="p5c"><option value="">Tous les thèmes (comme au test)</option>' + Object.keys(p5cats).sort((a, b) => catName(a).localeCompare(catName(b))).map(c => '<option value="' + c + '">' + esc(catName(c)) + ' (' + p5cats[c] + ')</option>').join('') + '</select></label>' +
+    chronoSel('p5t') +
     '<label class="chk"><input type="checkbox" id="p5w"> Uniquement mes erreurs (' + nWrong5 + ')</label>' +
     '<button class="btn" data-act="go5">Commencer</button></div>';
-  h += '<div class="card"><b>Part 6 · Textes à compléter</b><p>' + T.p6.length + ' textes de 4 questions (dont une insertion de phrase). Cible : environ 2 min par texte.</p>' +
-    '<label>Nombre de textes <select id="p6n"><option>1</option><option selected>2</option><option>4</option></select></label>' +
+  h += '<div class="card"><b>Part 6 · Textes à compléter</b><p>' + P6.length + ' textes de 4 questions dans la banque.</p>' +
+    '<label>Format <select id="p6n"><option value="4">Partie complète : 4 textes, 16 questions (officiel)</option><option value="2">2 textes</option><option value="1">1 texte</option></select></label>' +
+    chronoSel('p6t') +
     '<button class="btn" data-act="go6">Commencer</button></div>';
-  h += '<div class="card"><b>Part 7 · Compréhension écrite</b><p>' + T.p7.length + ' séries (' + single + ' à document simple, ' + multi + ' à documents multiples). Cible : environ 1 min par question.</p>' +
-    '<label>Type <select id="p7t"><option value="all">Tous</option><option value="s">Documents simples</option><option value="m">Documents multiples</option></select></label>' +
-    '<label>Nombre de séries <select id="p7n"><option>2</option><option selected>4</option><option>6</option></select></label>' +
+  h += '<div class="card"><b>Part 7 · Compréhension écrite</b><p>' + P7.length + ' séries dans la banque (' + single + ' à document simple, ' + multi + ' à documents multiples).</p>' +
+    '<label>Format <select id="p7t"><option value="full">Partie complète : 54 questions (officiel)</option><option value="s">Documents simples (29 questions, officiel)</option><option value="m">Documents multiples (25 questions, officiel)</option><option value="s3">3 documents simples</option><option value="m1">1 série à documents multiples</option></select></label>' +
+    chronoSel('p7t2') +
     '<button class="btn" data-act="go7">Commencer</button></div>';
   h += '</div>';
   view(h);
 }
-function startPractice(part, list, label, pace) {
+function startPractice(part, list, label, chrono) {
   const blocks = part === 5 ? blocksFromP5(list) : blocksFromSets(list);
-  sess = buildSession(blocks, { mode: 'practice', label, pace });
+  sess = buildSession(blocks, { mode: 'practice', label });
+  if (chrono && PACE[chrono]) sess.limit = sess.flat.length * PACE[chrono][part];
   location.hash = '#/session'; renderSession(); startTimer();
 }
-function go5(cat, n, onlyWrong) {
-  let pool = T.p5.filter(q => (!cat || q.c === cat) && (!onlyWrong || (S.q[q.id] && !S.q[q.id].l)));
+function byPrio(list, idsOf) { return list.map(x => ({ x, p: prio(idsOf(x)) })).sort((a, b) => b.p - a.p).map(o => o.x); }
+function go5(cat, n, onlyWrong, chrono) {
+  let pool = poolP5().filter(q => (!cat || q.c === cat) && (!onlyWrong || (S.q[q.id] && !S.q[q.id].l)));
   if (!pool.length) { alert('Aucune question ne correspond à ce choix.'); return; }
-  pool = pool.map(q => ({ q, p: prio([q.id]) })).sort((a, b) => b.p - a.p).slice(0, n).map(x => x.q);
-  startPractice(5, shuffle(pool), 'Practice Part 5' + (cat ? ' · ' + catName(cat) : ''), 20);
+  pool = byPrio(pool, q => [q.id]).slice(0, n);
+  startPractice(5, shuffle(pool), 'Practice Part 5' + (cat ? ' · ' + catName(cat) : '') + ' · ' + pool.length + ' questions', chrono);
 }
-function goSets(part, n, type) {
-  let pool = (part === 6 ? T.p6 : T.p7).filter(s => type === 's' ? s.d.length === 1 : type === 'm' ? s.d.length > 1 : true);
-  if (!pool.length) { alert('Aucune série disponible.'); return; }
-  pool = pool.map(s => ({ s, p: prio(s.qs.map(q => q.id)) })).sort((a, b) => b.p - a.p).slice(0, n).map(x => x.s);
-  startPractice(part, pool, 'Practice Part ' + part, part === 6 ? 30 : 60);
+/* Sélection au format officiel de la Part 7 : 10 documents simples (4×2, 3×3, 3×4 questions), 2 doubles, 3 triples */
+function pickSingles(pool, sizes) {
+  const ranked = byPrio(pool.filter(s => s.d.length === 1), s => s.qs.map(q => q.id));
+  const out = [];
+  sizes.forEach(n => { const i = ranked.findIndex(s => s.qs.length === n); if (i >= 0) out.push(ranked.splice(i, 1)[0]); else if (ranked.length) out.push(ranked.shift()); });
+  return out;
+}
+function pickMulti(pool, docs, n) { return byPrio(pool.filter(s => s.d.length === docs), s => s.qs.map(q => q.id)).slice(0, n); }
+const OFFICIAL_SINGLES = [2, 2, 2, 2, 3, 3, 3, 4, 4, 4];
+function go6(n, chrono) {
+  const pool = poolSets(6);
+  if (!pool.length) { alert('Aucun texte disponible.'); return; }
+  const list = byPrio(pool, s => s.qs.map(q => q.id)).slice(0, n);
+  startPractice(6, list, 'Practice Part 6 · ' + list.length + ' texte(s)', chrono);
+}
+function go7(type, chrono) {
+  const pool = poolSets(7);
+  let list = [], label = 'Practice Part 7';
+  if (type === 'full') { list = pickSingles(pool, OFFICIAL_SINGLES).concat(pickMulti(pool, 2, 2), pickMulti(pool, 3, 3)); label += ' · partie complète'; }
+  else if (type === 's') { list = pickSingles(pool, OFFICIAL_SINGLES); label += ' · documents simples'; }
+  else if (type === 'm') { list = pickMulti(pool, 2, 2).concat(pickMulti(pool, 3, 3)); label += ' · documents multiples'; }
+  else if (type === 's3') { list = shuffle(pickSingles(pool, [2, 3, 4])); label += ' · 3 documents simples'; }
+  else { list = byPrio(pool.filter(s => s.d.length > 1), s => s.qs.map(q => q.id)).slice(0, 1); label += ' · documents multiples'; }
+  if (!list.length) { alert('Aucune série disponible.'); return; }
+  startPractice(7, list, label, chrono);
 }
 
 /* Mock */
@@ -477,7 +529,7 @@ function pageGrammar(id) {
     if (!l) { view('<p>Leçon introuvable. <a href="#/grammar">Retour</a></p>'); return; }
     S.read[id] = Date.now(); save();
     const st = weakCats().concat([]).find(w => w.c === id);
-    const drill = T.p5.some(q => q.c === id);
+    const drill = poolP5().some(q => q.c === id);
     let h = '<p><a href="#/grammar">← Toutes les leçons</a></p><article class="lesson"><h2>' + esc(l.t) + '</h2>';
     if (st) h += '<p class="note">Ton taux de réussite sur ce thème : <b>' + pct(st.ok, st.t) + ' %</b> (' + st.ok + '/' + st.t + ')</p>';
     h += l.h + '</article>';
@@ -556,10 +608,10 @@ document.addEventListener('click', e => {
     case 'jump': if (sess) { sess.cur = +t.dataset.b; if (S.exam && sess.mode === 'exam') { S.exam.cur = sess.cur; save(); } renderSession(); } break;
     case 'finish': finishSession(false); break;
     case 'review': if (lastReview) startReview(lastReview); break;
-    case 'go5': go5(val('p5c'), +val('p5n'), document.getElementById('p5w').checked); break;
-    case 'go6': goSets(6, +val('p6n')); break;
-    case 'go7': goSets(7, +val('p7n'), val('p7t')); break;
-    case 'drill': go5(t.dataset.c, 15, false); break;
+    case 'go5': go5(val('p5c'), +val('p5n'), document.getElementById('p5w').checked, val('p5t')); break;
+    case 'go6': go6(+val('p6n'), val('p6t')); break;
+    case 'go7': go7(val('p7t'), val('p7t2')); break;
+    case 'drill': go5(t.dataset.c, 15, false, 'tip'); break;
     case 'mock': startMock(t.dataset.id); break;
     case 'abandon': if (confirm('Abandonner l\'examen en cours ? Il ne sera pas noté.')) { S.exam = null; save(); pageMock(); } break;
     case 'mockrev': { const x = S.hist.filter(h => h.mock === t.dataset.id).pop(); if (x) histReview(x); break; }

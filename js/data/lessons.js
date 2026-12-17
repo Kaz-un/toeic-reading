@@ -7,11 +7,12 @@ TOEIC.lessons.push(
 <tr><td>Part 5</td><td>30</td><td>Phrases incomplètes, 4 choix</td></tr>
 <tr><td>Part 6</td><td>16</td><td>4 textes × 4 blancs (mots, groupes de mots ou phrase entière)</td></tr>
 <tr><td>Part 7</td><td>54</td><td>29 questions sur documents simples + 25 sur documents multiples (2 doubles, 3 triples)</td></tr></table>
-<p class="src">Sources : ETS, <a href="https://www.ets.org/toeic/about/listening-reading.html" target="_blank">TOEIC Listening and Reading Test</a> ; IIBC (organisme officiel au Japon), <a href="https://www.iibc-global.org/english/toeic/test/lr/about/format.html" target="_blank">Test Format</a>.</p>
+<p class="src">Sources : ETS, <a href="https://www.fr.ets.org/content/dam/ets-org/pdfs/toeic/toeic-listening-reading-test-examinee-handbook.pdf" target="_blank">Examinee Handbook (guide du candidat)</a> ; ETS, <a href="https://www.ets.org/toeic/about/listening-reading.html" target="_blank">TOEIC Listening and Reading Test</a> ; IIBC (organisme officiel au Japon), <a href="https://www.iibc-global.org/english/toeic/test/lr/about/format.html" target="_blank">Test Format</a>.</p>
 <h3>Budget temps conseillé (conseil de méthode, pas une règle ETS)</h3>
 <ul><li><b>Part 5 :</b> 10 min (≈ 20 s par question).</li><li><b>Part 6 :</b> 8 min (≈ 2 min par texte).</li><li><b>Part 7 :</b> 55 min (≈ 1 min par question), en gardant 2 min de marge.</li></ul>
 <h3>Pour viser 495</h3>
-<ul><li>Il n'y a <b>aucune pénalité connue pour une mauvaise réponse</b> : ne laisse jamais une case vide. Le score est calculé sur le nombre de bonnes réponses puis converti (ETS).</li>
+<ul><li>Il n'y a <b>aucune pénalité pour une mauvaise réponse</b> (guide officiel du candidat ETS) : ne laisse jamais une case vide. Le score est calculé à partir du nombre de bonnes réponses.</li>
+<li>ETS ne fixe <b>aucune durée par partie</b> : seulement 75 minutes pour les 100 questions. Le guide conseille d'avancer vite, de ne pas s'attarder sur une question et d'y revenir ensuite.</li>
 <li>En Part 5, lis d'abord les 4 options : elles te disent si la question porte sur la grammaire (même racine : <i>decide / decision / decisive / decisively</i>) ou sur le vocabulaire (4 mots différents).</li>
 <li>Si une question te bloque plus de 30 s, réponds au plus probable et avance : une question difficile ne rapporte pas plus qu'une facile.</li>
 <li>En Part 7, lis la question avant le texte, puis cherche la zone du texte qui y répond. Les mauvaises réponses reprennent souvent <b>des mots exacts du texte</b> ; la bonne réponse est souvent une <b>paraphrase</b>.</li></ul>

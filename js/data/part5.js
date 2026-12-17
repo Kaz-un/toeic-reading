@@ -215,7 +215,7 @@ r:'Possessif + adjectif + NOM.',m:'Après « company\'s rapid », la place du no
 x:['Adjectif : il faut un nom après « her ».','Attention to detail : souci du détail.','Adverbe : faux.','Verbe : faux.'],
 r:'Déterminant possessif + nom.',m:'Her + NOM.'},
 {id:'p5-072',c:'wf',s:'The prices listed in the catalog are ____ to change without notice.',o:['subject','subjected','subjecting','subjectively'],a:0,
-x:['Subject to = susceptible de, soumis à.','Subjected to = soumis à (épreuve) : sens différent.','Faux.','Adverbe : faux.'],
+x:['Subject to = susceptible de, soumis à.','Subjected to = soumis à (épreuve) : sens différent.','Ne convient pas ici (forme ou sens incorrect) : compare avec la règle ci-dessous.','Adverbe : faux.'],
 r:'Be subject to change : expression figée.',m:'« Subject to change » = sous réserve de modification.'},
 {id:'p5-073',c:'tense',s:'Mr. Chen ____ for the company for ten years when he was promoted to director.',o:['has worked','had worked','works','will have worked'],a:1,
 x:['Present perfect : le repère est passé (was promoted).','Plus-que-parfait : durée antérieure à un repère passé.','Présent : faux.','Futur antérieur : faux.'],

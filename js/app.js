@@ -44,16 +44,27 @@ const lesson = id => T.lessons.find(l => l.id === id);
 const catName = c => CAT[c] || c;
 
 /* ---------- Préparation des données ---------- */
-const QIDX = {}; // id -> {q, c}
+const QIDX = {}; // id -> question
+/* Mélange déterministe des options (même ordre à chaque visite, réponses réparties sur A-D) */
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function permute(q) {
+  if (q.fixed || q._p) return;
+  let seed = hash(q.id);
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const idx = [0, 1, 2, 3];
+  for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  q.o = idx.map(i => q.o[i]); q.x = idx.map(i => q.x[i]); q.a = idx.indexOf(q.a); q._p = true;
+}
+function reg(q) { permute(q); QIDX[q.id] = q; }
 function prepSet(set, part) {
   set.part = part;
-  set.qs.forEach((q, i) => { q.id = q.id || set.id + '.' + (i + 1); QIDX[q.id] = q; });
+  set.qs.forEach((q, i) => { q.id = q.id || set.id + '.' + (i + 1); reg(q); });
 }
-T.p5.forEach(q => { QIDX[q.id] = q; });
+T.p5.forEach(reg);
 T.p6.forEach(s => prepSet(s, 6));
 T.p7.forEach(s => prepSet(s, 7));
 T.mocks.forEach(m => {
-  m.p5.forEach(q => { QIDX[q.id] = q; });
+  m.p5.forEach(reg);
   m.p6.forEach(s => prepSet(s, 6));
   m.p7.forEach(s => prepSet(s, 7));
 });

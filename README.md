@@ -8,7 +8,9 @@ Site d'entraînement à la partie **Reading** du TOEIC® Listening & Reading (Pa
 - **Practice** : entraînement par partie (5, 6, 7), correction immédiate, explication en français de chaque erreur (pourquoi ta réponse est fausse, pourquoi la bonne est juste, la règle, un moyen mnémotechnique), puis analyse des erreurs et leçons recommandées.
 - **Vocabulaire** : QCM anglais → français (faux amis inclus), révision espacée simple.
 - **Grammaire** : leçons par thème du TOEIC, reliées aux catégories d'erreurs.
-- **Mock Test** : 2 examens complets de 100 questions en 75 minutes, score estimé sur 495.
+- **Banque Practice** : 600 questions Part 5, 40 textes Part 6, 72 séries Part 7 (48 simples, 12 doubles, 12 triples).
+- **Mock Test** : 5 examens complets de 100 questions en 75 minutes, score estimé sur 495.
+- **Points faibles** : classement des thèmes selon tes erreurs récentes et leçons à relire.
 
 ## Notes
 - Toutes les questions sont originales, rédigées au format du test. TOEIC® est une marque d'ETS, non affilié à ce site.

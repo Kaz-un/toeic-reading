@@ -9,7 +9,7 @@ We look forward to {3} you. {4}, please note that our parking lot is closed for 
 qs:[
 {o:['update','updating','updated','updates'],a:0,c:'inf',x:['So that + sujet + modal (can) + base verbale.','-ing : faux après « can ».','Participe : faux.','Forme conjuguée avec -s : faux après un modal.'],r:'Modal + base verbale.',m:'Can + verbe nu.'},
 {o:['Our office has moved to the second floor of the same building','Dr. Simmons graduated in 2005','Teeth cleaning is recommended every year','We are hiring dental assistants'],a:0,c:'ins',x:['Information pratique liée au rendez-vous, cohérente avec la suite (parking).','Détail sans lien.','Conseil général sans lien avec ce rappel.','Hors sujet.'],r:'La phrase insérée doit servir le but du message (rappel pratique).',m:'But du texte = rendez-vous.'},
-{o:['see','seeing','seen','be seeing'],a:1,c:'inf',x:['« To » est une préposition ici.','Look forward to + -ing.','Faux.','Faux.'],r:'Look forward to + -ing.',m:'TO + ING.'},
+{o:['see','seeing','seen','be seeing'],a:1,c:'inf',x:['« To » est une préposition ici.','Look forward to + -ing.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).'],r:'Look forward to + -ing.',m:'TO + ING.'},
 {o:['Therefore','Also','Instead','Otherwise'],a:1,c:'conn',x:['Conséquence : le parking n\'est pas une conséquence de ce qui précède.','Ajoute une information.','Substitution : faux.','Sinon : faux.'],r:'Ajout d\'information : also, in addition.',m:'Une info de plus = also.'}]},
 
 {id:'p6-10',d:[{k:'Article',h:['Kessler Books Opens Second Store'],
@@ -42,7 +42,7 @@ qs:[
 {o:['qualify','qualifications','qualified','qualifying'],a:1,c:'wf',x:['Verbe.','Nom après « your ».','Participe.','-ing.'],r:'Possessif + nom.',m:'Your + NOM.'},
 {o:['This decision was a difficult one, given the strength of the applicant pool','We have hired you for the position','Brightwater was founded in 1998','Please start work on Monday'],a:0,c:'ins',x:['Adoucit le refus, cohérent avec la phrase précédente.','Contredit le refus.','Hors sujet.','Contredit le refus.'],r:'Repère la contradiction avec le texte.',m:'Refus → phrase de politesse.'},
 {o:['if','unless','despite','whether'],a:0,c:'conj',x:['Si un poste se libère.','Sauf si : illogique.','Préposition.','Whether demande « or ».'],r:'If + présent pour une condition future.',m:'Si = if.'},
-{o:['meet','meeting','to meet','met'],a:1,c:'inf',x:['Faux.','Spend time + -ing.','Faux.','Faux.'],r:'Spend time / money + -ing.',m:'Spend … -ING.'}]},
+{o:['meet','meeting','to meet','met'],a:1,c:'inf',x:['Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Spend time + -ing.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).'],r:'Spend time / money + -ing.',m:'Spend … -ING.'}]},
 
 {id:'p6-13',d:[{k:'Annonce (site web)',h:['Cityline Transit – Service Change'],
 t:`Beginning Monday, March 4, Route 12 buses will no longer stop at Grant Street Station. The station is closing for six months while {1} platforms are being rebuilt.
@@ -84,7 +84,7 @@ To make the program a success, we ask all employees to rinse bottles and contain
 The program is part of the company\'s goal of reducing waste by 40 percent over the next three years. Last year, we {4} our energy use by 15 percent, so we are confident that we can reach this new target.`}],
 qs:[
 {o:['will place','will be placed','have placed','placed'],a:1,c:'voice',x:['Actif : les bacs ne placent rien.','Passif futur, cohérent avec « Starting next month ».','Actif et temps faux.','Passé : contredit « next month ».'],r:'Voix + temps choisis d\'après le contexte.',m:'Les bacs SERONT placés.'},
-{o:['put','putting','to put','puts'],a:1,c:'inf',x:['Faux.','Before (préposition) + -ing.','Faux.','Faux.'],r:'Préposition + -ing.',m:'Before + ING.'},
+{o:['put','putting','to put','puts'],a:1,c:'inf',x:['Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Before (préposition) + -ing.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).'],r:'Préposition + -ing.',m:'Before + ING.'},
 {o:['Items that are not clean cannot be recycled','The kitchen will be repainted in May','New coffee machines have been ordered','Employees may work from home on Fridays'],a:0,c:'ins',x:['Justifie la consigne de rinçage.','Hors sujet.','Hors sujet.','Hors sujet.'],r:'La phrase insérée explique la consigne précédente.',m:'Consigne → raison.'},
 {o:['reduce','reduced','will reduce','have reduced'],a:1,c:'ctx',x:['Présent : faux avec « Last year ».','Prétérit + last year.','Futur : faux.','Present perfect : faux avec un repère passé.'],r:'Last year → prétérit.',m:'LAST year = prétérit.'}]},
 
@@ -109,15 +109,15 @@ Mark Ellis, Leasing Manager`}],
 qs:[
 {o:['has been approved','has approved','approves','is approving'],a:0,c:'voice',x:['Passif : la demande a été acceptée.','Actif : la demande n\'approuve rien.','Actif.','Actif.'],r:'Sujet qui subit → passif.',m:'La demande EST acceptée.'},
 {o:['A security deposit of one month\'s rent is also due at that time','The building has a rooftop garden','We have many apartments for sale','Harbor Road is near the beach'],a:0,c:'ins',x:['Complète les formalités (also).','Description sans lien avec la procédure.','Location ≠ vente.','Hors sujet.'],r:'« Also » + même thème (formalités).',m:'Also = encore une formalité.'},
-{o:['inspect','inspecting','inspected','inspection'],a:0,c:'para',x:['Parallélisme : to hand over … and (to) inspect.','-ing : rompt le parallélisme.','Faux.','Nom.'],r:'Parallélisme après « and ».',m:'And copie la forme.'},
-{o:['welcome','welcoming','welcomed','be welcoming'],a:1,c:'inf',x:['Faux.','Look forward to + -ing.','Faux.','Faux.'],r:'Look forward to + -ing.',m:'TO + ING.'}]},
+{o:['inspect','inspecting','inspected','inspection'],a:0,c:'para',x:['Parallélisme : to hand over … and (to) inspect.','-ing : rompt le parallélisme.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Nom.'],r:'Parallélisme après « and ».',m:'And copie la forme.'},
+{o:['welcome','welcoming','welcomed','be welcoming'],a:1,c:'inf',x:['Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Look forward to + -ing.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).'],r:'Look forward to + -ing.',m:'TO + ING.'}]},
 
 {id:'p6-19',d:[{k:'Article (bulletin d\'entreprise)',h:['Employee Spotlight: Grace Wu'],
 t:`This month\'s spotlight is on Grace Wu, who joined our customer service team three years ago. Last quarter, Ms. Wu received the highest customer satisfaction rating in the company, with 98 percent of customers {1} her service as "excellent."
 Before joining us, Ms. Wu worked as a hotel receptionist, {2} she developed her talent for solving problems quickly. {3}.
 In her free time, Ms. Wu enjoys painting and volunteers at a local animal shelter. Please join us in congratulating her on her {4} achievement.`}],
 qs:[
-{o:['rate','rating','rated','rates'],a:1,c:'part',x:['Faux.','With + nom + -ing (sens actif : les clients notent).','Passif : faux, ce sont les clients qui notent.','Faux.'],r:'With + nom + -ing / -ed selon le sens actif ou passif.',m:'Les clients NOTENT : -ing.'},
+{o:['rate','rating','rated','rates'],a:1,c:'part',x:['Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).','With + nom + -ing (sens actif : les clients notent).','Passif : faux, ce sont les clients qui notent.','Incorrect ici : la forme ou le sens ne convient pas (voir la règle ci-dessous).'],r:'With + nom + -ing / -ed selon le sens actif ou passif.',m:'Les clients NOTENT : -ing.'},
 {o:['which','where','when','that'],a:1,c:'rel',x:['Il faudrait « in which ».','Lieu (l\'hôtel / ce poste).','Temps : moins logique ici.','Pas après virgule.'],r:'Where = dans lequel (lieu, situation).',m:'Un lieu → where.'},
 {o:['Her colleagues often ask her for advice on difficult cases','The hotel industry is growing fast','Our company was founded in 2001','Customer service hours are 9 to 5'],a:0,c:'ins',x:['Illustre son talent mentionné juste avant.','Généralité.','Hors sujet.','Hors sujet.'],r:'Cohérence avec la phrase précédente.',m:'Talent → exemple.'},
 {o:['outstand','outstanding','outstandingly','outstood'],a:1,c:'wf',x:['Inexistant.','Adjectif : remarquable.','Adverbe.','Inexistant.'],r:'Possessif + adjectif + nom.',m:'Her + adjectif + nom.'}]},

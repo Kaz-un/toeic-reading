@@ -78,3 +78,8 @@ select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;b
 .lesson .trap{background:var(--kobg);padding:10px 12px;border-radius:8px}
 .lesson .ex{background:#eef3ff;padding:10px 12px;border-radius:8px}
 .lesson .src{font-size:13px;color:var(--mut)}
+.mid{color:var(--warn);font-weight:700}
+.plan li{margin:8px 0}
+.exq{background:#f9fafc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+.exq summary{cursor:pointer}
+.exq .ok{color:#14653a}

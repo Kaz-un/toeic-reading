@@ -122,6 +122,9 @@ function blocksFromSets(list) { return list.map(s => ({ kind: 'p' + s.part, set:
 function record(q, ok) {
   const st = S.q[q.id] || { s: 0, w: 0, l: false };
   st.s++; if (!ok) st.w++; st.l = ok; S.q[q.id] = st;
+  S.log = S.log || [];
+  S.log.push([q.c, ok ? 1 : 0, Date.now()]);
+  if (S.log.length > 4000) S.log = S.log.slice(-4000);
 }
 
 /* ---------- Rendu d'un bloc ---------- */
@@ -289,10 +292,10 @@ function analysisHtml(cats) {
   if (weak.length) {
     h += '<h3>Leçons recommandées</h3><div class="cards">' + weak.map(r => {
       const l = lesson(r.c);
-      const drill = poolP5().some(q => q.c === r.c);
+      const drill = true;
       return '<div class="card"><b>' + esc(catName(r.c)) + '</b><p>' + r.ko + ' erreur(s) sur ' + r.t + '</p>' +
         (l ? '<a class="btn" href="#/grammar/' + l.id + '">Lire la leçon</a> ' : '') +
-        (drill ? '<button class="btn sec" data-act="drill" data-c="' + r.c + '">S\'entraîner (Part 5)</button>' : '') + '</div>';
+        (drill ? '<button class="btn sec" data-act="drillc" data-c="' + r.c + '">S\'entraîner sur ce thème</button>' : '') + '</div>';
     }).join('') + '</div>';
   } else h += '<p class="good">Aucune erreur : excellent ! Passe à un niveau de difficulté supérieur (Mock Test chronométré).</p>';
   return h;
@@ -311,6 +314,7 @@ function showResults(rec, s, timeUp) {
     h += '<div class="score"><div class="big">' + rec.k + '<small> / ' + rec.n + '</small></div><div>' + pct(rec.k, rec.n) + ' % de réussite · ' + fmtTime(rec.dur) + '</div></div>';
   }
   h += analysisHtml(rec.cats);
+  h += '<p><a href="#/weak">→ Voir tous mes points faibles et mon plan de révision</a></p>';
   h += '<div class="btns"><button class="btn" data-act="review">Revoir toutes les questions avec explications</button> <a class="btn sec" href="#/practice">Nouvelle session</a></div>';
   view(h);
 }
@@ -332,7 +336,7 @@ function pageHome() {
     card('Grammaire', T.lessons.length + ' leçons : règles, pièges fréquents et moyens mnémotechniques.', '#/grammar') +
     card('Mock Test', T.mocks.length + ' examen(s) complet(s) : 100 questions en 75 minutes, score estimé sur 495.', '#/mock') + '</div>';
   if (lastEx) h += '<p>Dernier Mock Test : <b>' + lastEx.sc + ' / 495</b> (' + lastEx.k + '/100) le ' + fmtDate(lastEx.t) + '.</p>';
-  if (weak.length) h += '<h3>Tes points faibles actuels</h3><ul>' + weak.map(w => '<li>' + esc(catName(w.c)) + ' : ' + pct(w.ok, w.t) + ' % (' + w.ok + '/' + w.t + ')' + (lesson(w.c) ? ' · <a href="#/grammar/' + w.c + '">leçon</a>' : '') + '</li>').join('') + '</ul>';
+  if (weak.length) h += '<h3>Tes points faibles actuels <a class="btn sm" href="#/weak">Voir le plan de révision</a></h3><ul>' + weak.map(w => '<li>' + esc(catName(w.c)) + ' : ' + pct(w.ok, w.t) + ' % (' + w.ok + '/' + w.t + ')' + (lesson(w.c) ? ' · <a href="#/grammar/' + w.c + '">leçon</a>' : '') + '</li>').join('') + '</ul>';
   view(h);
 }
 function card(t, d, href) { return '<a class="card link" href="' + href + '"><b>' + t + '</b><p>' + d + '</p></a>'; }
@@ -344,7 +348,11 @@ function weakCats() {
     const a = agg[q.c] = agg[q.c] || { c: q.c, ok: 0, t: 0 };
     a.t += st.s; a.ok += st.s - st.w;
   });
-  return Object.values(agg).filter(a => a.t >= 3).sort((a, b) => a.ok / a.t - b.ok / b.t);
+  /* Taux récent : 15 dernières réponses de la catégorie (reflète les progrès) */
+  const recent = {};
+  (S.log || []).slice().reverse().forEach(([c, ok]) => { const r = recent[c] = recent[c] || [0, 0]; if (r[1] < 15) { r[1]++; r[0] += ok; } });
+  Object.values(agg).forEach(a => { const r = recent[a.c]; a.rok = r ? r[0] : a.ok; a.rt = r ? r[1] : a.t; a.score = a.rt >= 3 ? a.rok / a.rt : a.ok / a.t; });
+  return Object.values(agg).filter(a => a.t >= 3).sort((a, b) => a.score - b.score || b.t - a.t);
 }
 
 /* Pools : banque d'entraînement + questions des Mock Tests déjà passés (plus de variété) */
@@ -424,6 +432,41 @@ function go7(type, chrono) {
   else { list = byPrio(pool.filter(s => s.d.length > 1), s => s.qs.map(q => q.id)).slice(0, 1); label += ' · documents multiples'; }
   if (!list.length) { alert('Aucune série disponible.'); return; }
   startPractice(7, list, label, chrono);
+}
+
+/* Points faibles */
+function status(sc) { return sc < 0.7 ? ['Prioritaire', 'kot'] : sc < 0.85 ? ['À consolider', 'mid'] : ['Maîtrisé', 'good']; }
+function drillCat(c) {
+  const p5 = poolP5().filter(q => q.c === c);
+  if (p5.length) { go5(c, 15, false, 'tip'); return; }
+  for (const part of [6, 7]) {
+    const sets = poolSets(part).filter(st => st.qs.some(q => q.c === c));
+    if (sets.length) { startPractice(part, byPrio(sets, st => st.qs.filter(q => q.c === c).map(q => q.id)).slice(0, part === 6 ? 3 : 4), 'Entraînement ciblé · ' + catName(c), 'tip'); return; }
+  }
+  alert('Pas encore de questions pour ce thème.');
+}
+function pageWeak() {
+  const ws = weakCats();
+  let h = '<h2>Mes points faibles</h2><p>Classement de tes thèmes, du plus faible au plus fort, à partir de toutes tes réponses (Practice et Mock Tests). Le taux « récent » porte sur tes 15 dernières réponses du thème : il montre si tu progresses. Un thème apparaît après 3 réponses.</p>';
+  if (!ws.length) { view(h + '<p class="warnbox">Pas encore assez de réponses. Fais une Practice ou un Mock Test, puis reviens ici.</p>'); return; }
+  const plan = ws.filter(w => w.score < 0.85).slice(0, 5);
+  if (plan.length) {
+    h += '<h3>Ton plan de révision</h3><ol class="plan">' + plan.map(w => {
+      const l = lesson(w.c), read = S.read[w.c];
+      return '<li><b>' + esc(catName(w.c)) + '</b> (' + pct(w.rok, w.rt) + ' % récemment) : ' +
+        (l ? '<a href="#/grammar/' + w.c + '">' + (read ? '✓ relire' : 'lire') + ' la leçon</a> puis ' : '') +
+        '<button class="btn sm" data-act="drillc" data-c="' + w.c + '">s\'entraîner sur ce thème</button></li>';
+    }).join('') + '</ol>';
+  } else h += '<p class="good">Tous tes thèmes sont au-dessus de 85 % : enchaîne les Mock Tests en conditions réelles.</p>';
+  h += '<h3>Tous les thèmes</h3><table class="tbl"><tr><th>Thème</th><th>Réussite globale</th><th>Récent</th><th>Statut</th><th></th></tr>' + ws.map(w => {
+    const st = status(w.score);
+    return '<tr><td>' + esc(catName(w.c)) + '</td><td><div class="bar sm"><div style="width:' + pct(w.ok, w.t) + '%"></div></div> ' + pct(w.ok, w.t) + ' % (' + w.ok + '/' + w.t + ')</td><td>' + pct(w.rok, w.rt) + ' %</td><td class="' + st[1] + '">' + st[0] + '</td><td>' +
+      (lesson(w.c) ? '<a href="#/grammar/' + w.c + '">Leçon</a> · ' : '') + '<a href="javascript:void 0" data-act="drillc" data-c="' + w.c + '">S\'entraîner</a></td></tr>';
+  }).join('') + '</table>';
+  const seen = new Set(ws.map(w => w.c));
+  const unseen = Object.keys(CAT).filter(c => !seen.has(c));
+  if (unseen.length) h += '<h3>Thèmes pas encore évalués</h3><p class="note">' + unseen.map(c => esc(catName(c))).join(' · ') + '</p>';
+  view(h);
 }
 
 /* Mock */
@@ -523,6 +566,11 @@ function vocabAnswer(i) {
 
 /* Grammaire */
 const GROUPS = ['Méthode', 'Grammaire (Parts 5 et 6)', 'Vocabulaire et logique (Parts 5 et 6)', 'Stratégies Part 7'];
+function exampleHtml(q) {
+  const L = ['A', 'B', 'C', 'D'];
+  const head = q.s ? inline(q.s) : q.q ? inline(q.q) : '(texte à compléter)';
+  return '<details class="exq"><summary>' + head + '</summary><p>' + q.o.map((o, i) => '(' + L[i] + ') ' + esc(o)).join(' · ') + '</p><p class="ok">✓ (' + L[q.a] + ') ' + esc(q.o[q.a]) + ' : ' + inline(q.x[q.a] || '') + '</p>' + (q.r ? '<p>📘 ' + inline(q.r) + '</p>' : '') + (q.m ? '<p>🧠 ' + inline(q.m) + '</p>' : '') + '</details>';
+}
 function pageGrammar(id) {
   if (id) {
     const l = lesson(id);
@@ -530,10 +578,18 @@ function pageGrammar(id) {
     S.read[id] = Date.now(); save();
     const st = weakCats().concat([]).find(w => w.c === id);
     const drill = poolP5().some(q => q.c === id);
-    let h = '<p><a href="#/grammar">← Toutes les leçons</a></p><article class="lesson"><h2>' + esc(l.t) + '</h2>';
-    if (st) h += '<p class="note">Ton taux de réussite sur ce thème : <b>' + pct(st.ok, st.t) + ' %</b> (' + st.ok + '/' + st.t + ')</p>';
-    h += l.h + '</article>';
-    if (drill) h += '<div class="btns"><button class="btn" data-act="drill" data-c="' + id + '">S\'entraîner sur ce thème (Part 5)</button></div>';
+    let h = '<p><a href="#/grammar">← Toutes les leçons</a> · <a href="#/weak">Mes points faibles</a></p><article class="lesson"><h2>' + esc(l.t) + '</h2>';
+    if (st) h += '<p class="note">Ton taux de réussite sur ce thème : <b>' + pct(st.ok, st.t) + ' %</b> (' + st.ok + '/' + st.t + '), ' + pct(st.rok, st.rt) + ' % sur tes ' + st.rt + ' dernières réponses.</p>';
+    h += l.h;
+    /* Tes erreurs sur ce thème (dernière réponse fausse) */
+    const errs = Object.keys(S.q).filter(qid => QIDX[qid] && QIDX[qid].c === id && !S.q[qid].l).map(qid => QIDX[qid]).slice(0, 5);
+    if (errs.length) h += '<h3>Tes erreurs récentes sur ce thème</h3>' + errs.map(exampleHtml).join('');
+    /* Exemples tirés de la banque */
+    const ex = shuffle(poolP5().filter(q => q.c === id && !errs.includes(q))).slice(0, 3);
+    if (ex.length) h += '<h3>Exemples type TOEIC</h3>' + ex.map(exampleHtml).join('');
+    h += '</article>';
+    const any = drill || [6, 7].some(pt => poolSets(pt).some(x => x.qs.some(q => q.c === id)));
+    if (any) h += '<div class="btns"><button class="btn" data-act="drillc" data-c="' + id + '">S\'entraîner sur ce thème</button></div>';
     view(h); return;
   }
   let h = '<h2>Grammaire et stratégies</h2><p>Chaque leçon donne la règle, les pièges fréquents du TOEIC et un moyen mnémotechnique. Les leçons sont reliées aux catégories d\'erreurs de la Practice et du Mock Test.</p>';
@@ -592,6 +648,7 @@ function route() {
     case 'vocab': if (parts[1] === 'run') renderVocab(); else pageVocab(); break;
     case 'grammar': pageGrammar(parts[1]); break;
     case 'stats': pageStats(); break;
+    case 'weak': pageWeak(); break;
     case 'about': pageAbout(); break;
     default: pageHome();
   }
@@ -612,6 +669,7 @@ document.addEventListener('click', e => {
     case 'go6': go6(+val('p6n'), val('p6t')); break;
     case 'go7': go7(val('p7t'), val('p7t2')); break;
     case 'drill': go5(t.dataset.c, 15, false, 'tip'); break;
+    case 'drillc': e.preventDefault(); drillCat(t.dataset.c); break;
     case 'mock': startMock(t.dataset.id); break;
     case 'abandon': if (confirm('Abandonner l\'examen en cours ? Il ne sera pas noté.')) { S.exam = null; save(); pageMock(); } break;
     case 'mockrev': { const x = S.hist.filter(h => h.mock === t.dataset.id).pop(); if (x) histReview(x); break; }
